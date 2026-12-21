@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated Dec 10, 2026. Diagram: [architecture.svg](architecture.svg) / [architecture.png](architecture.png).
+Last updated Dec 21, 2026. Diagram: [architecture.svg](architecture.svg) / [architecture.png](architecture.png).
 
 ```
  HoldMeNot app: iOS · Android · web (one Expo codebase, apps/mobile)
@@ -9,7 +9,7 @@ Last updated Dec 10, 2026. Diagram: [architecture.svg](architecture.svg) / [arch
  CloudFront ── S3 (web app, privacy.html, terms.html)
    │  /v1/*  /retell/*  /health    (WAF: AWS managed rules, 3000 req / 5 min per IP)
    ▼
- ALB (CloudFront only) ── ECS Fargate, 1 ARM64 task: Fastify API + pg-boss dialer
+ ALB (CloudFront only) ── ECS Fargate, 1 ARM64 task (0.5 vCPU, 1 GB): Fastify API + pg-boss dialer
    │              │                │               │                 │
  RDS Postgres 17  KMS data key     S3 recordings   SSM secrets       Cognito (Google + Apple)
    │
@@ -33,8 +33,9 @@ The product is HoldMeNot. Some code identifiers still say Ringo (`MAX_RINGO_NUMB
 | App | `apps/mobile` | Expo SDK 58, expo-router (typed routes), TanStack Query. Screens: Out Call `(tabs)/index`, In Call `(tabs)/in`, call detail `call/[id]`, settings, forwarding, feedback, admin, sign-in. |
 | API | `apps/api` | Fastify, Drizzle ORM, zod schemas from `packages/shared`. Migrations run on start. |
 | Queue | `apps/api/src/jobs` | pg-boss in the same Postgres. `place-call` jobs carry priority, `startAfter` (scheduled calls) and a singleton key. |
-| Agents | `retell/prompts.ts`, `apps/api/scripts/setup-retell.ts` | Three Retell agents on `gpt-5.4-mini`: outbound, booking, inbound. `npm run retell:setup` creates or updates them. |
-| Infra | `infra` | VPC, RDS, ECS, ALB, CloudFront, WAF, Cognito, KMS, S3; secrets in SSM Parameter Store. |
+| Agents | `retell/prompts.ts`, `apps/api/scripts/setup-retell.ts` | Three Retell agents on `gpt-5.4-mini`: `ringo-outbound`, `ringo-booking`, `ringo-inbound` (see [Agent prompts](#agent-prompts)). `npm run retell:setup` creates or updates them; `-- --update <number>` also re-points the HoldMeNot number. |
+| Infra | `infra` | VPC, RDS, ECS, ALB, CloudFront, WAF, Cognito, KMS, S3, CloudWatch alarms; secrets in SSM Parameter Store. |
+| Site | `apps/site` | Static marketing and legal pages for holdmenot.com (`infra/lib/site-stack.ts`). |
 
 ### API modules
 
@@ -45,9 +46,12 @@ The product is HoldMeNot. Some code identifiers still say Ringo (`MAX_RINGO_NUMB
 | `services/messaging.ts` | Twilio SMS/WhatsApp send, reply parsing, STOP/HELP/START keywords, message cleanup |
 | `services/billing.ts` | Free-call allowance; Stripe Checkout, Portal and webhooks (web); RevenueCat sync (`storeFields`, `syncStore`, `handleStoreEvent`) for App Store / Play |
 | `services/calendar.ts` | Google OAuth connect, free/busy, add event, disconnect |
+| `services/voices.ts` | Maps the user's male / female voice choice to a Retell voice the account can use (list cached a day; `RETELL_VOICE_MALE` / `_FEMALE` pin one) |
 | `services/numbers.ts` | Buys and releases per-user HoldMeNot numbers on the SIP trunk and imports them into Retell (cap `MAX_RINGO_NUMBERS`) |
 | `lib/auth.ts` | Cognito JWT check; Google or Apple identity with a verified email |
 | `lib/crypto.ts` | KMS envelope encryption (AES-256-GCM, AAD bound to user + field) |
+| `lib/moderation.ts` | Local, deterministic filter for everything a user types (goals, limits, names, replies, feedback, search): profanity, hate, threats, harassment, fraud, sexual content |
+| `lib/blocking.ts` | A moderation hit blocks the account on the spot: live calls are hung up and queued ones cancelled. A blocked user can only read their data, sign out and delete the account |
 | `lib/safety.ts` | `checkDialable`: US/CA only, no N11, 900/976 or 555-01xx |
 | `lib/delete-account.ts` | Hard account deletion (see Security) |
 | `lib/audit.ts`, `lib/tz.ts` | Audit log; time zones |
@@ -57,42 +61,58 @@ The product is HoldMeNot. Some code identifiers still say Ringo (`MAX_RINGO_NUMB
 | Route | Purpose |
 |---|---|
 | `GET /health` | Load balancer check |
-| `GET/PUT/DELETE /v1/me`, `PUT /v1/me/preferences` | Profile, preferences (ask mode, text mode, calendar), account deletion |
+| `GET/PUT/DELETE /v1/me`, `PUT /v1/me/preferences` | Profile, preferences (ask mode, how to reach me mid-call, assistant voice, calendar), account deletion |
 | `POST /v1/me/phone/verify`, `/v1/me/phone/check` | Twilio Verify SMS code |
 | `POST /v1/me/number`, `PUT /v1/me/forwarding` | Personal HoldMeNot number; call-forwarding state |
 | `POST /v1/push-tokens` | Expo push token registration |
-| `GET/POST /v1/calls`, `GET /v1/calls/:id`, `POST …/cancel`, `…/repeat`, `…/asks/:askId` | Out calls and answers to mid-call questions |
+| `GET/POST /v1/calls`, `GET /v1/calls/:id`, `POST …/cancel`, `…/repeat`, `…/asks/:askId` | Out calls and answers to mid-call questions. `repeat` on a finished call with a summary, reference or follow-up date places a follow-up call that carries them |
 | `GET /v1/in-calls`, `POST /v1/in-calls/:id/callback` | Screened inbound calls; "HoldMeNot calls back" |
 | `GET /v1/savings`, `GET /v1/places` | Money saved; business search (Google Places + built-in brands) |
 | `POST /v1/calendar/connect`, `GET /v1/calendar/callback`, `DELETE /v1/calendar` | Google Calendar link |
 | `GET /v1/billing`, `POST /v1/billing/checkout`, `POST /v1/billing/portal` | Plan; Stripe checkout and portal (web) |
 | `POST /v1/billing/store/sync` | Re-reads the user's RevenueCat customer right after a store purchase or restore (30/h) |
 | `POST /v1/feedback`, `GET /v1/admin/stats` | Star rating + comment; admin dashboard (`ADMIN_EMAILS`) |
+| `GET /v1/admin/users`, `POST /v1/admin/users/:id/block` | Admin user list (search, active / blocked) and block / unblock; admins can't be blocked |
 | `GET /v1/live` (WebSocket) | Call stage, transcript lines, asks |
 | `POST /v1/webhooks/twilio/message` | SMS/WhatsApp replies (Twilio signature checked) |
 | `POST /v1/webhooks/stripe` | Subscription events (Stripe signature checked) |
 | `POST /v1/webhooks/revenuecat` | App Store / Play subscription events (Authorization header, constant-time compare); 503 when in-app purchase is off |
 | `POST /retell/webhook`, `/retell/inbound`, `/retell/tools/*` | Retell call events, inbound routing, mid-call tools (Retell signature checked) |
 
-Tables: `users` (including `store_*` subscription columns, migration 0009), `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `audit_log`, plus the `pgboss` schema.
+Tables: `users` (including blocking columns, migration 0007; `voice`, 0008; `store_*` subscription columns, 0009), `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `audit_log`, plus the `pgboss` schema.
 
 ## Outbound call
 
 1. **Request.** `POST /v1/calls` validates the brief (`OutCallInputSchema`), runs `checkDialable`, requires a verified phone and checks billing (`assertCanCall`: 5 free calls, then $9.99/month). It stores the call in `out_calls` and enqueues a pg-boss job.
-2. **Dial.** The dialer checks the per-user limit (2 at once) and the monthly budget. It picks the outbound or booking agent, then calls `retell.call.createPhoneCall` with dynamic variables and `metadata.outCallId`.
+2. **Dial.** The dialer checks the per-user limit (2 at once) and the monthly budget. It picks the outbound or booking agent and the user's voice, then calls `retell.call.createPhoneCall` with dynamic variables (name, phone, address, goal, limits, today, calendar access, hold for me, booking details) and `metadata.outCallId`.
 3. **Tools during the call:**
    - `report_status`: stage (menu, hold, talk) and a note, pushed live to the app.
    - `ask_user`: a decision (approve an offer), a texted code, or information HoldMeNot never stores (account number, PIN).
      - The API writes an `asks` row, publishes it on the WebSocket and sends a push. With "Text me" on, it also sends an SMS or WhatsApp message.
+     - While it waits, the agent tells the rep it's checking (`speak_during_execution`), so the line doesn't go silent.
      - Each tool request returns within 50 s, because the Retell tool timeout is 58 s and CloudFront cuts requests off at 60 s. With no answer yet, the agent gets `still_waiting` plus an `ask_id`. It keeps the rep engaged and calls `wait_for_answer`.
      - Wait limits: decisions 50 s (2 min by text); codes and info 2 min (`INFO_WAIT_MS`).
      - On timeout the agent agrees to nothing, asks for a reference number and ends the call.
+   - **Hold for me:** if the call has it on, the first `report_status` "talk" after a hold tells the agent to connect the user instead of starting on the goal, and pushes "a person is on the line".
    - `conference_user`: if the user picked "Conference me in", Retell warm-transfers to the user's phone (90 s ring) with a private briefing.
    - `check_calendar`: free/busy for a proposed time, when Google Calendar is connected.
    - `press_digit`, `end_call`.
 4. **Webhooks after the call:**
    - `call_ended`: duration, hold, cost and transcript. Busy or no-answer calls are redialed up to 3 times, 10 min apart.
-   - `call_analyzed`: outcome, summary, reference number, money saved and follow-up date. With "Save to calendar" on, a confirmed appointment is added to Google Calendar.
+   - `call_analyzed`: outcome, summary, reference number, money saved and follow-up date. With "Save to calendar" on, a confirmed appointment is added to Google Calendar. A follow-up date sends a push ("Follow up with …?"); tapping it lets the user have HoldMeNot place the follow-up call.
+
+## Agent prompts
+
+`retell/prompts.ts`. The outbound and booking prompts share one structure, so the agent always knows who it is and what to say next:
+
+1. **Who you are:** the AI phone assistant for the user, from Hold Me Not, calling the business for them. It leads the call; it never claims to be the user or a human.
+2. **The one job:** goal, limits, and what success means (goal done plus a reference number).
+3. **What it knows:** name, mobile number, address, today's date. Anything else (account number, PIN) it asks for.
+4. **Call flow:** menus (`press_digit`) → hold (silent, `report_status`) → scripted opening when a person answers (AI disclosure, recording notice and the request in one sentence) → work the goal → closing (recap, reference number, follow-up date, `end_call`).
+5. **How it talks:** short turns, reply immediately, never silent while a person is on the line, steer back to the goal, don't give up on the first no.
+6. **Asking the user, scheduling, hard rules** (no payments or plan changes outside the goal, no extra personal details).
+
+The inbound prompt is shorter: greet as the user's assistant, take a message, screen sales calls, turn away robocalls.
 
 ## Inbound call
 
@@ -158,12 +178,23 @@ Tables: `users` (including `store_*` subscription columns, migration 0009), `out
 | Sign-in | Cognito hosted UI with PKCE in a private browser session. Google everywhere; Apple on iOS when `EXPO_PUBLIC_APPLE_SIGN_IN=true` (guideline 4.8). Tokens are stored in the Keychain/Keystore, this device only. |
 | Store rules | In-app account deletion, plus https://holdmenot.com/delete-account.html for Google Play. Settings has Privacy, Terms, Help & support, Restore purchases and the auto-renew disclosure. Star-rating feedback opens the system review prompt for 4–5 stars. |
 
+## Moderation and blocking
+
+Every free-text field a user sends (call goals and limits, names, profile, text replies, feedback, search) goes through `lib/moderation.ts` before HoldMeNot acts on it. It runs locally: no third-party API sees the text. A hit blocks the account immediately (`lib/blocking.ts`), hangs up live calls, cancels queued and scheduled ones, and records the reason and excerpt for admins. Admins review and unblock false positives in the admin screen. Mildly rude words are allowed, since people calling about a bad bill are often annoyed.
+
+## Operations
+
+- **Logs and alarms:** CloudWatch Logs (1 month), Container Insights, and alarms on API 5xx (10 in 5 min) and no healthy task.
+- **Deploys:** CDK for infrastructure; `npm run retell:setup -- --update <number>` for agent prompts and tools (no API restart needed, agent IDs stay the same).
+- **Fargate maintenance:** AWS retires tasks on old platform revisions with notice. The service uses rolling deployments at 100% minimum / 200% maximum healthy, so a replacement starts before the old task stops; `aws ecs update-service --force-new-deployment` does the same on your schedule.
+
 ## Security
 
 - **Encryption:** KMS at rest (database, recordings, secrets) and TLS in transit. Account numbers and PINs are never stored; the agent asks for them mid-call.
 - **Sign-in:** the API accepts only Google or Apple identities with a verified email. `AUTH_DEV_BYPASS` is rejected in production.
 - **Webhooks:** Retell, Twilio and Stripe webhooks are signature-checked; the RevenueCat webhook checks a shared Authorization value (constant-time) and never trusts the event body, re-reading the customer from RevenueCat instead.
-- **Rate limits:** set per route (calls 20/h, phone codes 5/h, search 120/min, feedback 10/h).
+- **Rate limits:** set per route (calls 20/h, phone codes 5/h, number 3/h, search 120/min, feedback 10/h, admin 60/min).
+- **Moderation:** abusive or threatening requests block the account (see above).
 - **Responses:** CORS is limited to HoldMeNot's own origins, and responses are `no-store`.
 - **Calls:** HoldMeNot says it's an AI and that the call may be recorded. Emergency and premium numbers are blocked.
 - **Account deletion is a hard delete.** It:

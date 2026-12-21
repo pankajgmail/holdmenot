@@ -15,7 +15,7 @@
 </defs>
 <rect width="1600" height="1240" fill="#f8fafc"/>
 <text x="40" y="50" font-size="26" font-weight="800" fill="#0f172a">HoldMeNot — current architecture</text>
-<text x="40" y="74" class="s">AI assistant that calls businesses for you and answers calls you miss · iOS, Android and web · Dec 10, 2026</text>
+<text x="40" y="74" class="s">AI assistant that calls businesses for you and answers calls you miss · iOS, Android and web · Dec 21, 2026</text>
 
 <!-- AWS frame -->
 <rect x="320" y="90" width="860" height="1010" rx="14" fill="#fffbf5" stroke="#f59e0b" stroke-dasharray="8 5"/>
@@ -44,7 +44,7 @@
 <text x="56" y="523" class="s">3. pg-boss queues; dialer → Retell</text>
 <text x="56" y="541" class="s">4. Retell dials over Twilio SIP</text>
 <text x="56" y="559" class="s">5. ask_user → push / SMS / WhatsApp,</text>
-<text x="56" y="577" class="s">    you answer within 2 minutes</text>
+<text x="56" y="577" class="s">    you answer within 2 min (or Hold for me)</text>
 <text x="56" y="595" class="s">6. Outcome, savings, transcript saved;</text>
 <text x="56" y="613" class="s">    appointment → Google Calendar</text>
 <text x="56" y="645" class="l">In call (missed calls)</text>
@@ -55,7 +55,7 @@
 <text x="56" y="753" class="l">Account</text>
 <text x="56" y="775" class="s">Google or Apple sign-in, no passwords</text>
 <text x="56" y="793" class="s">Plan: in-app (RevenueCat); web Stripe</text>
-<text x="56" y="811" class="s">Star feedback → admin dashboard</text>
+<text x="56" y="811" class="s">Feedback · admin: stats, block / unblock</text>
 <text x="56" y="829" class="s">Delete account: hard delete, cascades</text>
 <text x="56" y="847" class="s">to Retell, Twilio, billing, Cognito</text>
 
@@ -97,9 +97,9 @@
 <text x="636" y="602" class="s">   ask_user · wait_for_answer · check_calendar · report_status</text>
 <text x="636" y="624" class="s">• /v1/webhooks/twilio/message (STOP/HELP) · /stripe · /revenuecat</text>
 <text x="636" y="646" class="s">• pg-boss dialer: queue, priority, schedule, retries</text>
-<text x="636" y="668" class="s">• Expo push sender · Twilio Verify · per-user numbers</text>
+<text x="636" y="668" class="s">• Expo push · Twilio Verify · per-user numbers · voice</text>
 <text x="636" y="690" class="s">• Drizzle ORM · zod schemas shared with the app</text>
-<text x="636" y="712" class="s">• Rate limits · KMS envelope encryption · audit log</text>
+<text x="636" y="712" class="s">• Moderation + blocking · rate limits · KMS · audit</text>
 <rect x="620" y="780" width="320" height="110" rx="10" class="w"/>
 <text x="636" y="808" class="t">RDS PostgreSQL 17</text>
 <text x="636" y="830" class="s">users · out_calls · asks · in_calls</text>
@@ -139,8 +139,8 @@
 <text x="1236" y="308" class="t">Retell AI</text>
 <text x="1236" y="330" class="s">Agents: ringo-outbound, ringo-booking,</text>
 <text x="1236" y="348" class="s">ringo-inbound · LLM gpt-5.4-mini</text>
-<text x="1236" y="366" class="s">Menus, hold, talking, warm transfer</text>
-<text x="1236" y="384" class="s">Post-call analysis · says it's an AI</text>
+<text x="1236" y="366" class="s">Menus, hold, warm transfer, Hold for me</text>
+<text x="1236" y="384" class="s">Male/female voice · says it's an AI · analysis</text>
 <rect x="1220" y="440" width="340" height="130" rx="10" class="x"/>
 <text x="1236" y="468" class="t">Twilio</text>
 <text x="1236" y="490" class="s">HoldMeNot numbers · SIP trunk ↔ Retell</text>

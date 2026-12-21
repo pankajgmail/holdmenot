@@ -22,9 +22,9 @@
 
 ## 3. Google sign-in
 
-Ringo has no passwords: Google is the only way in. Cognito has self sign-up disabled and federates to Google, and the API rejects any token that isn't a Google identity with a verified email (`isGoogleSignIn` in `apps/api/src/lib/auth.ts`).
+HoldMeNot has no passwords: Google and Apple are the only ways in. Cognito has self sign-up disabled and federates to Google and Apple, and the API rejects any token that isn't a Google or Apple identity with a verified email (`isTrustedSignIn` in `apps/api/src/lib/auth.ts`). Apple setup is in [store-launch.md](store-launch.md#2-sign-in-with-apple-do-this-before-the-first-production-build).
 
-1. Google Cloud console → **APIs & Services → OAuth consent screen**. Set the app name to Ringo and add the `openid`, `email` and `profile` scopes. Publish it to production when you're ready; in testing mode only listed test users can sign in.
+1. Google Cloud console → **APIs & Services → OAuth consent screen**. Set the app name to HoldMeNot and add the `openid`, `email` and `profile` scopes. Publish it to production when you're ready; in testing mode only listed test users can sign in.
 2. **Credentials → Create OAuth client ID → Web application**.
    - Authorized JavaScript origin: `https://ringo-<stage>-334076860223.auth.us-east-2.amazoncognito.com`
    - Authorized redirect URI: `https://ringo-<stage>-334076860223.auth.us-east-2.amazoncognito.com/oauth2/idpresponse`
@@ -32,7 +32,7 @@ Ringo has no passwords: Google is the only way in. Cognito has self sign-up disa
 
 ## 4. Secrets (SSM Parameter Store)
 
-Ringo deploys to AWS account `334076860223` in **US East (Ohio) `us-east-2`**, pinned in `infra/cdk.json`. All secrets are **SecureString** parameters under `/ringo/<stage>/` in that region. They are encrypted with KMS (`alias/aws/ssm`). Create them **before the first deploy**; ECS reads them each time a task starts.
+HoldMeNot deploys to AWS account `334076860223` in **US East (Ohio) `us-east-2`**, pinned in `infra/cdk.json`. All secrets are **SecureString** parameters under `/ringo/<stage>/` in that region. They are encrypted with KMS (`alias/aws/ssm`). Create them **before the first deploy**; ECS reads them each time a task starts.
 
 | Parameter | Value |
 |---|---|
@@ -43,7 +43,7 @@ Ringo deploys to AWS account `334076860223` in **US East (Ohio) `us-east-2`**, p
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID` | Twilio console |
 | `DEFAULT_FROM_NUMBER` | Your Twilio number, e.g. `+14155550142` |
 | `GOOGLE_PLACES_API_KEY` | Google Places API (New) key for business search in New call. Restrict it to Places API (New). `unset` = only national brands are searchable |
-| `TWILIO_SIP_TRUNK_SID`, `TWILIO_TERMINATION_URI`, `TWILIO_SIP_USERNAME`, `TWILIO_SIP_PASSWORD` | SIP trunk (section 1), used to buy per-user Ringo numbers and import them into Retell |
+| `TWILIO_SIP_TRUNK_SID`, `TWILIO_TERMINATION_URI`, `TWILIO_SIP_USERNAME`, `TWILIO_SIP_PASSWORD` | SIP trunk (section 1), used to buy per-user HoldMeNot numbers and import them into Retell |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe secret key and webhook signing secret (section 7). `-` = billing off, calls unlimited |
 
 **Console:** Systems Manager → **Parameter Store** → **Create parameter**. Set the name to e.g. `/ringo/dev/google-client-secret`, Tier **Standard**, Type **SecureString**, KMS key **My current account** (`alias/aws/ssm`), paste the bare value, and click **Create parameter**.

@@ -1,18 +1,20 @@
-# Ringo
+# HoldMeNot
 
-Ringo is an AI phone assistant for iOS, Android and the web.
+HoldMeNot is an AI phone assistant for iOS, Android and the web (holdmenot.com). Some code identifiers still say Ringo (repo name, `ringo` URL scheme, `/ringo/<stage>/` SSM path); they aren't user-visible.
 
-- **Out Call:** Ringo calls businesses for you: billing disputes, cancellations, bookings. When it needs a decision, a code or an account detail mid-call, it asks you by push, SMS or WhatsApp, or conferences you in. Confirmed appointments go on your Google Calendar.
-- **In Call:** your own Ringo number answers calls you miss. It takes messages, asks sales callers about the value, price and deadline, and blocks spam.
-- **Plan:** 5 free calls, then $9.99/month (Stripe). The app also has in-app feedback and an admin dashboard.
+- **Out Call:** HoldMeNot calls businesses for you: billing disputes, cancellations, bookings. When it needs a decision, a code or an account detail mid-call, it asks you by push, SMS or WhatsApp, or conferences you in. "Hold for me" waits on hold and connects you when a person answers. Confirmed appointments go on your Google Calendar, and follow-ups are one tap.
+- **In Call:** your own HoldMeNot number answers calls you miss. It takes messages, asks sales callers about the value, price and deadline, and blocks spam.
+- **Plan:** 5 free calls, then $9.99/month: In-App Purchase via RevenueCat on iOS/Android, Stripe on the web.
+- **Safety:** says it's an AI on every call; abusive requests are blocked by a local moderation filter. Admin dashboard for stats and blocking; in-app feedback.
 
 | Path | What |
 |---|---|
 | `apps/mobile` | Expo app — iOS, Android and web from one codebase (Expo Router, TanStack Query) |
 | `apps/api` | Fastify + Drizzle API, Retell webhooks and tools, pg-boss dialer queue |
+| `apps/site` | holdmenot.com marketing and legal pages |
 | `packages/shared` | zod schemas, domain constants and live-event types shared by app and API |
 | `retell/prompts.ts` | Agent prompts (outbound, booking, inbound) |
-| `infra` | AWS CDK: VPC, ECS Fargate, RDS Postgres, CloudFront + WAF, Cognito (Google + Apple), KMS, S3; secrets in SSM Parameter Store |
+| `infra` | AWS CDK (account 334076860223, us-east-2): VPC, ECS Fargate, RDS Postgres, CloudFront + WAF, Cognito (Google + Apple), KMS, S3; secrets in SSM Parameter Store |
 | `docs/` | [Architecture](docs/architecture.md), [setup](docs/setup.md), [App Store + Google Play launch](docs/store-launch.md), and the original prototype + requirements |
 
 ## Quick start (local)
