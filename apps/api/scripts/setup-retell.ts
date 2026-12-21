@@ -14,14 +14,16 @@ if (!base.startsWith("https://")) throw new Error(`PUBLIC_URL must be https:// (
 const MODEL = "gpt-5.4-mini" as const;
 const VOICE = "11labs-Adrian";
 
-const tool = (name: string, description: string, properties: Record<string, unknown>, required: string[], timeout_ms = 10_000) => ({
+// `whileWaiting`: what to tell the other side while a slow tool runs, so the line never goes silent on a person.
+const tool = (name: string, description: string, properties: Record<string, unknown>, required: string[], timeout_ms = 10_000, whileWaiting?: string) => ({
   type: "custom" as const,
   name,
   description,
   url: `${base}/retell/tools/${name}`,
   method: "POST" as const,
   timeout_ms,
-  speak_during_execution: false,
+  speak_during_execution: !!whileWaiting,
+  ...(whileWaiting ? { execution_message_description: whileWaiting } : {}),
   speak_after_execution: true,
   parameters: { type: "object" as const, properties, required },
 });
@@ -33,10 +35,10 @@ const reportStatus = tool("report_status", "Report call progress so the user can
 const askUser = tool("ask_user", "Ask the account holder something in real time: approve an offer, read you a texted code, or give information you don't have (account number, PIN, party size). Waits up to 50 seconds; if they need longer the result says to call wait_for_answer.", {
   question: { type: "string", description: "One short sentence the user will see on their phone, e.g. 'What is your Verizon account PIN?'" },
   kind: { type: "string", enum: ["decision", "code", "info"], description: "'decision' for an offer; 'code' for a one-time code they received by text; 'info' for any other detail you don't have." },
-}, ["question"], 58_000);
+}, ["question"], 58_000, "Briefly tell the rep you're checking with the account holder and thank them for their patience, e.g. 'One moment, I'm just checking that with them.'");
 const waitForAnswer = tool("wait_for_answer", "Keep waiting for the account holder's answer to the last ask_user question. Only call this when a tool result tells you to.", {
   ask_id: { type: "string", description: "The ask_id from the previous result." },
-}, [], 58_000);
+}, [], 58_000, "Briefly reassure the rep you're still waiting on the account holder, e.g. 'Thanks for bearing with me, they're almost there.' Use different words than last time.");
 
 // Warm transfer to the account holder's own phone. HoldMeNot stays with the rep while it rings (90s, Retell's maximum,
 // which keeps the whole wait inside the 2-minute limit),
