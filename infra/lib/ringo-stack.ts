@@ -242,8 +242,9 @@ export class HoldMeNotStack extends Stack {
 
     const api = new ecsPatterns.ApplicationLoadBalancedFargateService(this, "Api", {
       cluster,
-      cpu: 512,
-      memoryLimitMiB: 1024,
+      // Dev averages <1% CPU and ~170 MB, so 0.25 vCPU / 512 MB (~$7/month) is plenty there.
+      cpu: prod ? 512 : 256,
+      memoryLimitMiB: prod ? 1024 : 512,
       // Graviton: cheaper, and matches images built on Apple Silicon Macs.
       runtimePlatform: { cpuArchitecture: ecs.CpuArchitecture.ARM64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX },
       // Single task until the live hub uses LISTEN/NOTIFY (see docs/architecture.md).
