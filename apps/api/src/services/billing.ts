@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
-import { FREE_CALLS, PLAN_PRICE_CENTS } from "@ringo/shared";
+import { FREE_CALLS, PLAN_PRICE_CENTS } from "@holdmenot/shared";
 import { db, schema } from "../db/client.ts";
 import { env } from "../env.ts";
 import { audit } from "../lib/audit.ts";
@@ -8,7 +8,7 @@ import type { User } from "../lib/auth.ts";
 import { isAdmin } from "../lib/auth.ts";
 
 // Web: subscriptions with Stripe Checkout (hosted payment page) and the Customer Portal (change card, cancel).
-// Card details never touch Ringo. The plan is created inline (price_data), so there's nothing to set up in the
+// Card details never touch HoldMeNot. The plan is created inline (price_data), so there's nothing to set up in the
 // Stripe dashboard beyond the API key and the webhook. Status is kept in sync by /v1/webhooks/stripe.
 // Phone apps: App Store / Google Play in-app purchase through RevenueCat (Apple and Google require it), synced by
 // /v1/webhooks/revenuecat and /v1/billing/store/sync. Either kind of subscription unlocks calls on every platform.

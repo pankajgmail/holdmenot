@@ -1,5 +1,5 @@
 {
-  "name": "@ringo/mobile",
+  "name": "@holdmenot/mobile",
   "version": "0.1.0",
   "private": true,
   "main": "expo-router/entry",
@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",
-    "@ringo/shared": "*",
+    "@holdmenot/shared": "*",
     "@tanstack/react-query": "^5.107.1",
     "expo": "~58.0.26",
     "expo-auth-session": "~58.0.19",

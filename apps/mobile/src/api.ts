@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { Answer, Feedback, InCall, InfoMode, OutCall, VoiceGender, OutCallInput, Profile, TranscriptLine, forwardingCodes } from "@ringo/shared";
+import type { Answer, Feedback, InCall, InfoMode, OutCall, VoiceGender, OutCallInput, Profile, TranscriptLine, forwardingCodes } from "@holdmenot/shared";
 import { config, devAuth } from "./config.ts";
 import { useAuth } from "./auth.tsx";
 

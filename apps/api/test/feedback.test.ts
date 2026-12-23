@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FeedbackSchema, IN_CALL_TYPES } from "@ringo/shared";
+import { FeedbackSchema, IN_CALL_TYPES } from "@holdmenot/shared";
 
 describe("feedback", () => {
   it("takes 1 to 5 whole stars with an optional comment", () => {

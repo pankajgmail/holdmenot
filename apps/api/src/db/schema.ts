@@ -2,8 +2,8 @@ import { sql } from "drizzle-orm";
 import { boolean, customType, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
-import { ASK_ME, CARRIERS, CATEGORIES, IN_CALL_TYPES, OUTCOMES, OUT_CALL_STATUSES, PRIORITIES, STAGES } from "@ringo/shared";
-import type { InfoMode, Offer, TranscriptLine, VoiceGender } from "@ringo/shared";
+import { ASK_ME, CARRIERS, CATEGORIES, IN_CALL_TYPES, OUTCOMES, OUT_CALL_STATUSES, PRIORITIES, STAGES } from "@holdmenot/shared";
+import type { InfoMode, Offer, TranscriptLine, VoiceGender } from "@holdmenot/shared";
 
 
 export const carrierEnum = pgEnum("carrier", CARRIERS);

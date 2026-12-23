@@ -42,10 +42,10 @@ interface Props extends StackProps {
  * Secrets live in SSM Parameter Store as SecureStrings under `/ringo/{stage}/` (see docs/setup.md).
  * They must exist before deploying.
  *
- * Resource names that still say "ringo" (database name and user, Cognito pool and hosted domain,
- * KMS alias, the /ringo/ parameter path, the ringo:// app scheme) are kept on purpose: renaming
- * any of them makes CloudFormation replace the resource, which wipes the database or signs
- * every user out.
+ * Resource names that still say "ringo" (stack IDs, database name and user, Cognito pool and hosted
+ * domain, the /ringo/ parameter path) are kept on purpose: renaming any of them makes CloudFormation
+ * replace the resource, which wipes the database or signs every user out. ringo:// stays registered
+ * next to holdmenot:// so app builds already in the stores can still sign in.
  */
 export class HoldMeNotStack extends Stack {
   // Fixed zones so synth needs no AWS lookup (the region is pinned in cdk.json).
@@ -73,7 +73,7 @@ export class HoldMeNotStack extends Stack {
 
     // ---------- Encryption ----------
     const dataKey = new kms.Key(this, "DataKey", {
-      alias: `ringo-${props.stage}-data`,
+      alias: `holdmenot-${props.stage}-data`,
       enableKeyRotation: true,
       description: "Envelope key for account numbers / PINs",
       removalPolicy: RemovalPolicy.RETAIN,
@@ -218,8 +218,8 @@ export class HoldMeNotStack extends Stack {
       oAuth: {
         flows: { authorizationCodeGrant: true },
         scopes: [cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL, cognito.OAuthScope.PROFILE],
-        callbackUrls: ["ringo://auth", "http://localhost:8081/auth", `${webUrl}/auth`, ...(props.domainName ? [`https://app.${props.domainName}/auth`] : [])],
-        logoutUrls: ["ringo://", "http://localhost:8081/", `${webUrl}/`, ...(props.domainName ? [`https://app.${props.domainName}/`] : [])],
+        callbackUrls: ["holdmenot://auth", "ringo://auth", "http://localhost:8081/auth", `${webUrl}/auth`, ...(props.domainName ? [`https://app.${props.domainName}/auth`] : [])],
+        logoutUrls: ["holdmenot://", "ringo://", "http://localhost:8081/", `${webUrl}/`, ...(props.domainName ? [`https://app.${props.domainName}/`] : [])],
       },
       preventUserExistenceErrors: true,
     });
@@ -339,7 +339,7 @@ export class HoldMeNotStack extends Stack {
     const waf = new wafv2.CfnWebACL(this, "ApiWaf", {
       scope: "REGIONAL",
       defaultAction: { allow: {} },
-      visibilityConfig: { sampledRequestsEnabled: true, cloudWatchMetricsEnabled: true, metricName: "ringo-api" },
+      visibilityConfig: { sampledRequestsEnabled: true, cloudWatchMetricsEnabled: true, metricName: "holdmenot-api" },
       rules: [
         managed("AWSManagedRulesCommonRuleSet", 1, ["SizeRestrictions_BODY"], true),
         managed("AWSManagedRulesKnownBadInputsRuleSet", 2, [], true),

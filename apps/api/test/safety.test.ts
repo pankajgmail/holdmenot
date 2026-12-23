@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkDialable } from "../src/lib/safety.ts";
-import { forwardingCodes, OutCallInputSchema } from "@ringo/shared";
+import { forwardingCodes, OutCallInputSchema } from "@holdmenot/shared";
 
 describe("checkDialable", () => {
   it.each(["+18002882020", "+14158675309"])("allows %s", (n) => expect(checkDialable(n)).toBeNull());

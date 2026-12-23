@@ -5,7 +5,7 @@ import { SvgXml } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PROVIDERS } from "@ringo/shared";
+import { PROVIDERS } from "@holdmenot/shared";
 import { ICONS, type IconName } from "./icons.ts";
 import { c, radius, space } from "./theme.ts";
 

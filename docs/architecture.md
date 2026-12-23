@@ -20,11 +20,11 @@ Last updated Dec 21, 2026. Diagram: [architecture.svg](architecture.svg) / [arch
    └── Google (Places search, Calendar free/busy + events)
 ```
 
-AWS account `334076860223` (CLI profile `holdmenot`), region `us-east-2`. CDK stacks keep their original IDs so CDK doesn't replace live resources: `Ringo-<stage>` for the API (`infra/lib/ringo-stack.ts`, class `HoldMeNotStack`) and `RingVo-site` for the marketing site.
+AWS account `334076860223` (CLI profile `holdmenot`), region `us-east-2`. CDK stacks keep their original IDs so CDK doesn't replace live resources: `Ringo-<stage>` for the API (`infra/lib/holdmenot-stack.ts`, class `HoldMeNotStack`) and `RingVo-site` for the marketing site.
 
 The marketing site (`apps/site`, static, `build.mjs`) is served from its own S3 + CloudFront at **holdmenot.com**; www.holdmenot.com, ringvo.me and www.ringvo.me redirect there. It hosts `privacy.html`, `terms.html` and `delete-account.html` (the Google Play account deletion page). The web app and API stay on `dhab8f4nxogwy.cloudfront.net`.
 
-The product is HoldMeNot. Some code identifiers still say Ringo (`MAX_RINGO_NUMBERS`, the `ringo` URL scheme, SSM path `/ringo/dev/*`, the EAS project slug); they aren't user-visible.
+The product is HoldMeNot. A few identifiers still say Ringo because renaming them would replace live resources, sign users out or break the store app: stack names `Ringo-<stage>` / `RingVo-site`, the database name and user, the Cognito pool and sign-in domain, the `/ringo/dev/*` SSM path, the `ringoNumber` API field and `ringo_number` column, the app's stored-token keys, the legacy `ringo://` scheme and the EAS project slug. None are user-visible. The app registers both `holdmenot://` (used by new builds) and `ringo://` (builds already in the stores).
 
 ## Components
 
@@ -33,7 +33,7 @@ The product is HoldMeNot. Some code identifiers still say Ringo (`MAX_RINGO_NUMB
 | App | `apps/mobile` | Expo SDK 58, expo-router (typed routes), TanStack Query. Screens: Out Call `(tabs)/index`, In Call `(tabs)/in`, call detail `call/[id]`, settings, forwarding, feedback, admin, sign-in. |
 | API | `apps/api` | Fastify, Drizzle ORM, zod schemas from `packages/shared`. Migrations run on start. |
 | Queue | `apps/api/src/jobs` | pg-boss in the same Postgres. `place-call` jobs carry priority, `startAfter` (scheduled calls) and a singleton key. |
-| Agents | `retell/prompts.ts`, `apps/api/scripts/setup-retell.ts` | Three Retell agents on `gpt-5.4-mini`: `ringo-outbound`, `ringo-booking`, `ringo-inbound` (see [Agent prompts](#agent-prompts)). `npm run retell:setup` creates or updates them; `-- --update <number>` also re-points the HoldMeNot number. |
+| Agents | `retell/prompts.ts`, `apps/api/scripts/setup-retell.ts` | Three Retell agents on `gpt-5.4-mini`: `holdmenot-outbound`, `holdmenot-booking`, `holdmenot-inbound` (see [Agent prompts](#agent-prompts)). `npm run retell:setup` creates or updates them; `-- --update <number>` also re-points the HoldMeNot number. |
 | Infra | `infra` | VPC, RDS, ECS, ALB, CloudFront, WAF, Cognito, KMS, S3, CloudWatch alarms; secrets in SSM Parameter Store. |
 | Site | `apps/site` | Static marketing and legal pages for holdmenot.com (`infra/lib/site-stack.ts`). |
 
@@ -47,7 +47,7 @@ The product is HoldMeNot. Some code identifiers still say Ringo (`MAX_RINGO_NUMB
 | `services/billing.ts` | Free-call allowance; Stripe Checkout, Portal and webhooks (web); RevenueCat sync (`storeFields`, `syncStore`, `handleStoreEvent`) for App Store / Play |
 | `services/calendar.ts` | Google OAuth connect, free/busy, add event, disconnect |
 | `services/voices.ts` | Maps the user's male / female voice choice to a Retell voice the account can use (list cached a day; `RETELL_VOICE_MALE` / `_FEMALE` pin one) |
-| `services/numbers.ts` | Buys and releases per-user HoldMeNot numbers on the SIP trunk and imports them into Retell (cap `MAX_RINGO_NUMBERS`) |
+| `services/numbers.ts` | Buys and releases per-user HoldMeNot numbers on the SIP trunk and imports them into Retell (cap `MAX_HOLDMENOT_NUMBERS`) |
 | `lib/auth.ts` | Cognito JWT check; Google or Apple identity with a verified email |
 | `lib/crypto.ts` | KMS envelope encryption (AES-256-GCM, AAD bound to user + field) |
 | `lib/moderation.ts` | Local, deterministic filter for everything a user types (goals, limits, names, replies, feedback, search): profanity, hate, threats, harassment, fraud, sexual content |

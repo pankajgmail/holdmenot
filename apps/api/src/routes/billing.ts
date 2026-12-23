@@ -6,7 +6,7 @@ import { env } from "../env.ts";
 import { billingSummary, checkoutUrl, isSubscribed, portalUrl, stripe, storeConfigured, syncStore } from "../services/billing.ts";
 
 // Where Stripe may send the browser back to: the web app itself, or the native app's scheme.
-const ReturnTo = z.string().refine((r) => r.startsWith("ringo://") || r.startsWith(new URL(env.PUBLIC_URL).origin + "/"), "bad return URL");
+const ReturnTo = z.string().refine((r) => r.startsWith("holdmenot://") || r.startsWith("ringo://") || r.startsWith(new URL(env.PUBLIC_URL).origin + "/"), "bad return URL");
 
 /** Signed-in billing routes: plan status, start a subscription, manage it. */
 export async function billingRoutes(app: FastifyInstance) {

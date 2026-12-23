@@ -137,8 +137,8 @@
 <text x="1236" y="226" class="s">Calendar: free/busy + add events</text>
 <rect x="1220" y="280" width="340" height="130" rx="10" class="x" stroke-width="2.2"/>
 <text x="1236" y="308" class="t">Retell AI</text>
-<text x="1236" y="330" class="s">Agents: ringo-outbound, ringo-booking,</text>
-<text x="1236" y="348" class="s">ringo-inbound · LLM gpt-5.4-mini</text>
+<text x="1236" y="330" class="s">Agents: holdmenot-outbound, holdmenot-booking,</text>
+<text x="1236" y="348" class="s">holdmenot-inbound · LLM gpt-5.4-mini</text>
 <text x="1236" y="366" class="s">Menus, hold, warm transfer, Hold for me</text>
 <text x="1236" y="384" class="s">Male/female voice · says it's an AI · analysis</text>
 <rect x="1220" y="440" width="340" height="130" rx="10" class="x"/>
@@ -161,7 +161,7 @@
 <text x="1236" y="910" class="s">AT&amp;T, restaurants, doctors… · PSTN</text>
 <rect x="1220" y="980" width="340" height="100" rx="10" class="bg"/>
 <text x="1236" y="1008" class="t">GitHub + EAS</text>
-<text x="1236" y="1030" class="s">pankajgmail/ringo monorepo</text>
+<text x="1236" y="1030" class="s">pankajgmail/holdmenot monorepo</text>
 <text x="1236" y="1048" class="s">EAS Build / Submit → App Store, Play</text>
 
 <!-- Arrows -->

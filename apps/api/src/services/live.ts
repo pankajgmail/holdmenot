@@ -1,7 +1,7 @@
 import type { WebSocket } from "ws";
 import { Expo, type ExpoPushMessage } from "expo-server-sdk";
 import { eq, inArray } from "drizzle-orm";
-import type { LiveEvent } from "@ringo/shared";
+import type { LiveEvent } from "@holdmenot/shared";
 import { db, schema } from "../db/client.ts";
 
 // Fan-out of live call events to the user's open app sessions, plus push for when the app is closed.

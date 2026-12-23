@@ -76,7 +76,7 @@ The outputs give `ApiUrl`, `UserPoolId`, `UserPoolClientId`, `CognitoDomain` and
 
 Set `PUBLIC_URL` to the HTTPS URL (`ApiUrl` with a custom domain, otherwise the CloudFront `WebUrl`), then re-run `retell:setup` so webhooks and tools point at the deployed API. Retell only calls HTTPS. Each `ask_user` / `wait_for_answer` request returns within 50 s, inside CloudFront's 60 s origin timeout; longer waits are chained.
 
-Optional CDK context (`-c key=value`, or `RINGO_CDK_EXTRA` in the deploy scripts):
+Optional CDK context (`-c key=value`, or `HOLDMENOT_CDK_EXTRA` in the deploy scripts):
 
 | Context | Effect |
 |---|---|
@@ -90,7 +90,7 @@ The web app is served at the `WebUrl` output. `npm run deploy` builds it (`expo 
 
 ## 6. App
 
-Set these in `apps/mobile/app.json` → `extra`, or via `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_DOMAIN` and `EXPO_PUBLIC_COGNITO_CLIENT_ID`. The stack already registers `ringo://auth`, `http://localhost:8081/auth` and `https://app.<domainName>/auth` as callback URLs. Release builds always require Google; the dev bypass only works in `__DEV__` builds against an API running with `AUTH_DEV_BYPASS=true`.
+Set these in `apps/mobile/app.json` → `extra`, or via `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_DOMAIN` and `EXPO_PUBLIC_COGNITO_CLIENT_ID`. The stack already registers `holdmenot://auth` (new builds), `ringo://auth` (builds already in the stores), `http://localhost:8081/auth` and `https://app.<domainName>/auth` as callback URLs. Release builds always require Google; the dev bypass only works in `__DEV__` builds against an API running with `AUTH_DEV_BYPASS=true`.
 
 - Web: `npx expo export -p web` from `apps/mobile`, then host `dist/` (S3 + CloudFront, or any static host).
 - iOS / Android: EAS builds and store submission, step by step in [store-launch.md](store-launch.md).

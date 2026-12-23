@@ -4,7 +4,7 @@ import { env } from "../env.ts";
 import { CalendarError, authUrl, calendarConfigured, connect, disconnect, readState } from "../services/calendar.ts";
 
 // Where the browser may be sent back to after Google: the web app itself, or the native app's scheme.
-const ReturnTo = z.string().refine((r) => r.startsWith("ringo://") || r.startsWith(new URL(env.PUBLIC_URL).origin + "/"), "bad return URL");
+const ReturnTo = z.string().refine((r) => r.startsWith("holdmenot://") || r.startsWith("ringo://") || r.startsWith(new URL(env.PUBLIC_URL).origin + "/"), "bad return URL");
 
 const back = (returnTo: string, status: "connected" | "error", msg = "") => {
   const u = new URL(returnTo);

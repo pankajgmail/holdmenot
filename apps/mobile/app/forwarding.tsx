@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { useEffect, useState } from "react";
 import { Pressable } from "react-native";
-import { CARRIERS, forwardingCodes, type Carrier } from "@ringo/shared";
+import { CARRIERS, forwardingCodes, type Carrier } from "@holdmenot/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@/api.ts";
 import { Button, Card, ErrorBox, Icon, IconBtn, Loading, Meta, MetaText, PageHeader, Pill, s, useToast, type IconName } from "@/ui.tsx";

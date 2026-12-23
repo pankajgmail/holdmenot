@@ -1,4 +1,4 @@
-import type { VoiceGender } from "@ringo/shared";
+import type { VoiceGender } from "@holdmenot/shared";
 import { env } from "../env.ts";
 import { retell, retellConfigured } from "./retell.ts";
 

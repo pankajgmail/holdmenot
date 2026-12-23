@@ -53,10 +53,10 @@ export async function provisionNumber(user: User): Promise<string> {
 
     const [{ n } = { n: 0 }] = await tx.select({ n: sql<number>`count(*)::int` }).from(schema.users)
       .where(and(isNotNull(schema.users.twilioNumberSid)));
-    if (n >= env.MAX_RINGO_NUMBERS) throw new NumberError(409, "HoldMeNot has handed out all the numbers it can for now. Please try again later.");
+    if (n >= env.MAX_HOLDMENOT_NUMBERS) throw new NumberError(409, "HoldMeNot has handed out all the numbers it can for now. Please try again later.");
 
     const phoneNumber = await findNumber(fresh);
-    const bought = await tw!.incomingPhoneNumbers.create({ phoneNumber, trunkSid: env.TWILIO_SIP_TRUNK_SID, friendlyName: `ringo ${fresh.id}` });
+    const bought = await tw!.incomingPhoneNumbers.create({ phoneNumber, trunkSid: env.TWILIO_SIP_TRUNK_SID, friendlyName: `holdmenot ${fresh.id}` });
     let imported = false;
     try {
       await retell.phoneNumber.import({
@@ -67,7 +67,7 @@ export async function provisionNumber(user: User): Promise<string> {
         inbound_agents: [{ agent_id: env.RETELL_INBOUND_AGENT_ID, weight: 1 }],
         outbound_agents: [{ agent_id: env.RETELL_OUTBOUND_AGENT_ID, weight: 1 }],
         inbound_webhook_url: `${env.PUBLIC_URL}/retell/inbound`,
-        nickname: `ringo ${fresh.id.slice(0, 8)}`,
+        nickname: `holdmenot ${fresh.id.slice(0, 8)}`,
       });
       imported = true;
       await tx.update(schema.users).set({ ringoNumber: bought.phoneNumber, twilioNumberSid: bought.sid }).where(eq(schema.users.id, fresh.id));

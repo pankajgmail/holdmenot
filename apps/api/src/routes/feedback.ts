@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { FeedbackSchema } from "@ringo/shared";
+import { FeedbackSchema } from "@holdmenot/shared";
 import { db, schema } from "../db/client.ts";
 import { audit } from "../lib/audit.ts";
 

@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
-RUN npm ci --workspace @ringo/api --include-workspace-root --omit=dev || npm install --workspace @ringo/api --omit=dev
+RUN npm ci --workspace @holdmenot/api --include-workspace-root --omit=dev || npm install --workspace @holdmenot/api --omit=dev
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/api apps/api

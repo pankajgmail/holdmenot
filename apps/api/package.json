@@ -1,5 +1,5 @@
 {
-  "name": "@ringo/api",
+  "name": "@holdmenot/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "@fastify/cors": "^11.4.1",
     "@fastify/rate-limit": "^11.2.2",
     "@fastify/websocket": "^11.3.7",
-    "@ringo/shared": "*",
+    "@holdmenot/shared": "*",
     "aws-jwt-verify": "^5.2.1",
     "drizzle-orm": "^0.45.4",
     "expo-server-sdk": "^8.0.0",

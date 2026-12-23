@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 
 /** Where a hosted page (Google consent, Stripe Checkout) sends the user back to: this screen, on web or in the app. */
-export const returnUrl = (path: string) => (Platform.OS === "web" ? `${window.location.origin}${path}` : `ringo:/${path}`);
+export const returnUrl = (path: string) => (Platform.OS === "web" ? `${window.location.origin}${path}` : `holdmenot:/${path}`);
 
 /**
  * Opens a hosted page. On web the tab navigates away and comes back with query params, so this returns null.

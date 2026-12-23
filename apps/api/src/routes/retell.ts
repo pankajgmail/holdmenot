@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { INFO_WAIT_MS, IN_CALL_TYPES, TEXT_MODES, type TextMode, OUTCOMES, STAGES, type InCallType, type Outcome, type Stage, type TranscriptLine } from "@ringo/shared";
+import { INFO_WAIT_MS, IN_CALL_TYPES, TEXT_MODES, type TextMode, OUTCOMES, STAGES, type InCallType, type Outcome, type Stage, type TranscriptLine } from "@holdmenot/shared";
 import { db, schema } from "../db/client.ts";
 import { audit } from "../lib/audit.ts";
 import { finish, maybeRedial } from "../jobs/dialer.ts";
@@ -12,7 +12,7 @@ import { forgetMessages, questionText, sendText, textConfigured } from "../servi
 import { toOutCall } from "../services/serialize.ts";
 import { voiceOverride } from "../services/voices.ts";
 
-// Retell → Ringo. Every request is signed (x-retell-signature) over the raw body.
+// Retell → HoldMeNot. Every request is signed (x-retell-signature) over the raw body.
 //   POST /retell/webhook   call lifecycle events
 //   POST /retell/inbound   inbound-call routing (which user does this forwarded call belong to?)
 //   POST /retell/tools/*   custom tools the agent calls mid-conversation

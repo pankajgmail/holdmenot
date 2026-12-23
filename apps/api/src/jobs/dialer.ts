@@ -1,5 +1,5 @@
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
-import { PRIORITY_QUEUE, PROVIDERS } from "@ringo/shared";
+import { PRIORITY_QUEUE, PROVIDERS } from "@holdmenot/shared";
 import { db, schema } from "../db/client.ts";
 import { env } from "../env.ts";
 import { audit } from "../lib/audit.ts";

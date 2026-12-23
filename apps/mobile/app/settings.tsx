@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi, type Billing } from "@/api.ts";
 import { useAuth } from "@/auth.tsx";
 import { Acc, Button, Choice, ErrorBox, Field, Icon, IconBtn, Initials, Loading, Meta, MetaText, PageHeader, Pill, Seg, s, useAccordion, useToast } from "@/ui.tsx";
-import type { InfoMode, VoiceGender } from "@ringo/shared";
+import type { InfoMode, VoiceGender } from "@holdmenot/shared";
 import { fmtPhone, toE164 } from "@/format.ts";
 import { config } from "@/config.ts";
 import Constants from "expo-constants";

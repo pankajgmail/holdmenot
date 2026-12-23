@@ -2,7 +2,7 @@
   "expo": {
     "name": "HoldMeNot",
     "slug": "ringo",
-    "scheme": "ringo",
+    "scheme": ["holdmenot", "ringo"],
     "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/app-icon.png",
@@ -177,7 +177,7 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/ringo-icon-1024.png"
+      "favicon": "./assets/holdmenot-icon-1024.png"
     },
     "plugins": [
       "expo-router",

@@ -3,7 +3,7 @@ import Fastify from "fastify";
 
 Object.assign(process.env, {
   PUBLIC_URL: "https://example.test", DATABASE_URL: "postgres://x", RETELL_API_KEY: "k",
-  DEV_ENCRYPTION_KEY: Buffer.alloc(32).toString("base64"), KMS_KEY_ID: "", ADMIN_EMAILS: "boss@ringvo.me",
+  DEV_ENCRYPTION_KEY: Buffer.alloc(32).toString("base64"), KMS_KEY_ID: "", ADMIN_EMAILS: "boss@holdmenot.com",
 });
 
 type Rec = Record<string, unknown>;
@@ -55,7 +55,7 @@ const send = (user: string, method: "GET" | "POST" | "DELETE", url: string, payl
 beforeEach(() => {
   tables.users.splice(0, Infinity,
     { id: "u1", email: "a@x.com", blockedAt: null },
-    { id: "boss", email: "boss@ringvo.me", blockedAt: null });
+    { id: "boss", email: "boss@holdmenot.com", blockedAt: null });
   tables.outCalls.splice(0, Infinity,
     { id: "c1", userId: "u1", status: "in_progress", retellCallId: "r1", jobId: null },
     { id: "c2", userId: "u1", status: "scheduled", retellCallId: null, jobId: "j2" },

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { STAGES, type OutCall, type Stage } from "@ringo/shared";
+import { STAGES, type OutCall, type Stage } from "@holdmenot/shared";
 import { useLive } from "./live.tsx";
 import { Avatar, Badge, Chip, Icon, IconBtn, Meta, MetaText, Pill, s } from "./ui.tsx";
 import { CATEGORY, OUTCOME, PRIORITY, STAGE } from "./labels.ts";

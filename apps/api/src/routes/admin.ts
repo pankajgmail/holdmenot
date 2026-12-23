@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { and, avg, count, desc, eq, ilike, isNotNull, isNull, or, sql } from "drizzle-orm";
-import { AdminBlockSchema } from "@ringo/shared";
+import { AdminBlockSchema } from "@holdmenot/shared";
 import { db, schema } from "../db/client.ts";
 import { env } from "../env.ts";
 import { isAdmin } from "../lib/auth.ts";

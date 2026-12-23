@@ -1,5 +1,5 @@
 import twilio from "twilio";
-import type { TextMode } from "@ringo/shared";
+import type { TextMode } from "@holdmenot/shared";
 import { env } from "../env.ts";
 
 // Mid-call questions by SMS or WhatsApp, so the user can answer without opening the app.

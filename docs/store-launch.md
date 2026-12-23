@@ -24,15 +24,15 @@ Both apps are the same Expo code as the web app (`apps/mobile`). EAS builds them
 
 ## Security in place
 
-| Area | What Ringo does |
+| Area | What HoldMeNot does |
 |---|---|
 | Sign-in | Google or Apple only, through Cognito (OAuth code + PKCE). No passwords. The API rejects any other identity. |
 | Tokens on the phone | iOS Keychain / Android Keystore, this device only (not in iCloud or backups). A private browser session for sign-in. 1-hour ID token, 30-day refresh token, revoked on sign-out. |
 | Network | HTTPS only: App Transport Security with no exceptions; Android cleartext off. The load balancer accepts only CloudFront. All webhooks are signature-checked. |
 | Firewall | AWS WAF: common rules, known bad inputs, IP reputation, 3000 requests / 5 min per IP. |
 | Data | Encrypted at rest (KMS) and in transit. Recordings expire after 90 days. Account numbers and PINs are never stored. |
-| Deletion | Permanently deletes the user, calls, messages, Retell recordings and transcripts, the Ringo number, the calendar link, the Stripe subscription, the RevenueCat customer and the sign-in. App Store / Google Play subscriptions can only be cancelled by the user, so the app tells them before deleting. |
-| Calls | Ringo says it's an AI and that the call may be recorded. Emergency and premium numbers are blocked. Monthly budget, 2 concurrent calls per user. |
+| Deletion | Permanently deletes the user, calls, messages, Retell recordings and transcripts, the HoldMeNot number, the calendar link, the Stripe subscription, the RevenueCat customer and the sign-in. App Store / Google Play subscriptions can only be cancelled by the user, so the app tells them before deleting. |
+| Calls | HoldMeNot says it's an AI and that the call may be recorded. Emergency and premium numbers are blocked. Monthly budget, 2 concurrent calls per user. |
 
 ## Accounts you need
 
@@ -43,7 +43,7 @@ Both apps are the same Expo code as the web app (`apps/mobile`). EAS builds them
 ## 1. Link the project to EAS (once)
 
 ```sh
-cd /tmp/ringo-src/apps/mobile
+cd /tmp/holdmenot/apps/mobile
 npx eas-cli login
 npx eas-cli init          # creates the EAS project and writes extra.eas.projectId into app.json (needed for push)
 ```
@@ -71,7 +71,7 @@ Then run `sh ~/holdmenot-apple-setup.sh TEAM_ID KEY_ID app.ringo.signin ~/Downlo
    - Apple ID **6844647388** (already in `eas.json` → `submit.production.ios.ascAppId`).
 2. **Build and upload:**
    ```sh
-   cd ~/ringo-src/apps/mobile
+   cd ~/holdmenot/apps/mobile
    npx eas-cli build -p ios --profile production   # sign in with your Apple ID; answer Yes to creating the bundle ID, certificate, profile and push key
    npx eas-cli submit -p ios --latest
    ```
@@ -107,7 +107,7 @@ npx eas-cli build -p android --profile production     # .aab; EAS creates and ke
    - Run `npx eas-cli credentials -p android`, then choose production → Google Service Account → *Push Notifications (FCM V1)*, and upload the JSON.
    - In the same Firebase app, download **`google-services.json`** and save it as `apps/mobile/google-services.json`. Then set `android.googleServicesFile` to `./google-services.json` in `app.json`. Android can't get a push token without it. The file only identifies the Firebase app (it isn't a secret), so it's committed.
    - Build again after this.
-2. In Play Console, **Create app**: name Ringo, App, Free, then accept the declarations.
+2. In Play Console, **Create app**: name HoldMeNot, App, Free, then accept the declarations.
 3. **Upload key for `eas submit`**:
    - In Google Cloud, create a service account in the project linked to Play and add a JSON key.
    - In Play Console → **Users and permissions**, invite that service account's email with *Release* permissions.
@@ -166,7 +166,7 @@ The app uses `react-native-purchases`; the RevenueCat customer ID is the HoldMeN
 ## Before public launch
 
 - Rotate the Retell, Twilio, Google and Stripe keys that were shared in chat. Restrict the Google key to the Places API.
-- Register A2P 10DLC in Twilio so US carriers deliver Ringo's texts.
+- Register A2P 10DLC in Twilio so US carriers deliver HoldMeNot's texts.
 - Get a legal review of `privacy.html` and `terms.html`, of call recording (all-party-consent states), and of TCPA.
-- Set up a custom domain (e.g. `ringo.app`) with `-c domainName=…`, then update the URLs above, `eas.json` and Cognito.
+- Set up a custom domain (e.g. `holdmenot.com`) with `-c domainName=…`, then update the URLs above, `eas.json` and Cognito.
 - Create a `prod` stack (`-c stage=prod`): Multi-AZ database, deletion protection, 14-day backups.

@@ -1,13 +1,13 @@
 {
-  "name": "ringo",
+  "name": "holdmenot",
   "private": true,
   "workspaces": ["packages/*", "apps/*", "infra"],
   "scripts": {
-    "dev:api": "npm run dev -w @ringo/api",
-    "dev:app": "npm run start -w @ringo/mobile",
-    "db:generate": "npm run db:generate -w @ringo/api",
-    "db:migrate": "npm run db:migrate -w @ringo/api",
-    "retell:setup": "npm run retell:setup -w @ringo/api",
+    "dev:api": "npm run dev -w @holdmenot/api",
+    "dev:app": "npm run start -w @holdmenot/mobile",
+    "db:generate": "npm run db:generate -w @holdmenot/api",
+    "db:migrate": "npm run db:migrate -w @holdmenot/api",
+    "retell:setup": "npm run retell:setup -w @holdmenot/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
   },

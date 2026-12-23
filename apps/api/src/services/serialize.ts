@@ -1,4 +1,4 @@
-import type { InCall, OutCall } from "@ringo/shared";
+import type { InCall, OutCall } from "@holdmenot/shared";
 import type { schema } from "../db/client.ts";
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);

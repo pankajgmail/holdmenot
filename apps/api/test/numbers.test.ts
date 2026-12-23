@@ -4,7 +4,7 @@ Object.assign(process.env, {
   PUBLIC_URL: "https://example.test", DATABASE_URL: "postgres://x", RETELL_API_KEY: "k",
   DEV_ENCRYPTION_KEY: Buffer.alloc(32).toString("base64"), KMS_KEY_ID: "",
   TWILIO_ACCOUNT_SID: "AC1", TWILIO_AUTH_TOKEN: "t", TWILIO_SIP_TRUNK_SID: "TK1", TWILIO_TERMINATION_URI: "x.pstn.twilio.com",
-  RETELL_INBOUND_AGENT_ID: "agent_in", RETELL_OUTBOUND_AGENT_ID: "agent_out", MAX_RINGO_NUMBERS: "25",
+  RETELL_INBOUND_AGENT_ID: "agent_in", RETELL_OUTBOUND_AGENT_ID: "agent_out", MAX_HOLDMENOT_NUMBERS: "25",
 });
 
 // ---- fakes ----

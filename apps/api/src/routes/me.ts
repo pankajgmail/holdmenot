@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import twilio from "twilio";
-import { ForwardingSchema, PreferencesSchema, PhoneVerifyCheckSchema, PhoneVerifyStartSchema, ProfileSchema, PushTokenSchema, forwardingCodes } from "@ringo/shared";
+import { ForwardingSchema, PreferencesSchema, PhoneVerifyCheckSchema, PhoneVerifyStartSchema, ProfileSchema, PushTokenSchema, forwardingCodes } from "@holdmenot/shared";
 import { db, schema } from "../db/client.ts";
 import { env } from "../env.ts";
 import { audit } from "../lib/audit.ts";

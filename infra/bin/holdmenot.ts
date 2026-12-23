@@ -1,5 +1,5 @@
 import { App } from "aws-cdk-lib";
-import { HoldMeNotStack } from "../lib/ringo-stack.ts";
+import { HoldMeNotStack } from "../lib/holdmenot-stack.ts";
 import { HoldMeNotSiteStack } from "../lib/site-stack.ts";
 
 const app = new App();

@@ -86,8 +86,12 @@ const inboundFields = [
   { type: "string" as const, name: "offer_deadline", description: "Sales calls only: any deal or deadline ending soon and the date to apply by. 'None' if there isn't one. Else empty." },
 ];
 
+// Agents are matched by name. The pre-rename "ringo-*" names are still matched, so the existing agents
+// (and the agent IDs stored in /ringo/<stage>/RETELL_*_AGENT_ID) are renamed in place, not recreated.
 async function upsert(name: string, prompt: string, tools: unknown[], analysis: unknown[], extra: Record<string, unknown> = {}) {
-  const match = (await retell.agent.list({ limit: 1000 })).items.find((a) => a.agent_name === name);
+  const legacyName = name.replace(/^holdmenot-/, "ringo-");
+  const agents = (await retell.agent.list({ limit: 1000 })).items;
+  const match = agents.find((a) => a.agent_name === name) ?? agents.find((a) => a.agent_name === legacyName);
   const existing = match ? await retell.agent.retrieve(match.agent_id) : undefined;
   const llmBody = { model_config: { type: "cascading" as const, primary: { model: MODEL, tier: "standard" as const } }, general_prompt: prompt, general_tools: tools as never, start_speaker: "user" as const };
   const agentBody = {
@@ -113,9 +117,9 @@ async function upsert(name: string, prompt: string, tools: unknown[], analysis: 
   return agent.agent_id;
 }
 
-const outbound = await upsert("ringo-outbound", OUTBOUND_PROMPT, [reportStatus, askUser, waitForAnswer, conferenceUser, checkCalendar, pressDigit, endCall], outcomeFields);
-const booking = await upsert("ringo-booking", BOOKING_PROMPT, [reportStatus, askUser, waitForAnswer, conferenceUser, checkCalendar, pressDigit, endCall], outcomeFields);
-const inbound = await upsert("ringo-inbound", INBOUND_PROMPT, [endCall], inboundFields, { end_call_after_silence_ms: 20_000 });
+const outbound = await upsert("holdmenot-outbound", OUTBOUND_PROMPT, [reportStatus, askUser, waitForAnswer, conferenceUser, checkCalendar, pressDigit, endCall], outcomeFields);
+const booking = await upsert("holdmenot-booking", BOOKING_PROMPT, [reportStatus, askUser, waitForAnswer, conferenceUser, checkCalendar, pressDigit, endCall], outcomeFields);
+const inbound = await upsert("holdmenot-inbound", INBOUND_PROMPT, [endCall], inboundFields, { end_call_after_silence_ms: 20_000 });
 
 console.log(`RETELL_OUTBOUND_AGENT_ID=${outbound}\nRETELL_BOOKING_AGENT_ID=${booking}\nRETELL_INBOUND_AGENT_ID=${inbound}`);
 
@@ -142,7 +146,7 @@ if (number) {
     inbound_agents: [{ agent_id: inbound, weight: 1 }],
     outbound_agents: [{ agent_id: outbound, weight: 1 }],
     inbound_webhook_url: `${base}/retell/inbound`,
-    nickname: "ringo",
+    nickname: "holdmenot",
   });
   console.log(`Imported ${number} into Retell`);
 }

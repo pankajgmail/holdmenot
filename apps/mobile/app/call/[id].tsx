@@ -92,10 +92,10 @@ export default function CallDetail() {
           <Card>
             <Meta><Icon name="msg" size={16} color={c.primaryText} /><Text style={s.h}>Transcript</Text></Meta>
             {lines.length ? lines.map((l, i) => {
-              const ringo = l.role === "agent";
+              const isAgent = l.role === "agent";
               return (
-                <View key={i} style={{ alignSelf: ringo ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: ringo ? c.primarySoft : c.card2, borderRadius: 14, borderBottomRightRadius: ringo ? 4 : 14, borderBottomLeftRadius: ringo ? 14 : 4, paddingVertical: 8, paddingHorizontal: 12 }}>
-                  <Text style={{ color: ringo ? c.primaryText : c.muted, fontSize: 11, fontWeight: "700", marginBottom: 2 }}>{ringo ? "HoldMeNot" : l.role === "user" ? "You" : "Them"}</Text>
+                <View key={i} style={{ alignSelf: isAgent ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: isAgent ? c.primarySoft : c.card2, borderRadius: 14, borderBottomRightRadius: isAgent ? 4 : 14, borderBottomLeftRadius: isAgent ? 14 : 4, paddingVertical: 8, paddingHorizontal: 12 }}>
+                  <Text style={{ color: isAgent ? c.primaryText : c.muted, fontSize: 11, fontWeight: "700", marginBottom: 2 }}>{isAgent ? "HoldMeNot" : l.role === "user" ? "You" : "Them"}</Text>
                   <Text style={{ color: c.text, fontSize: 14, lineHeight: 20 }}>{l.text}</Text>
                 </View>
               );

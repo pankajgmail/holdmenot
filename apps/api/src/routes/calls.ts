@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-import { AnswerSchema, OutCallInputSchema, PRIORITY_QUEUE, PROVIDERS, RepeatCallSchema } from "@ringo/shared";
+import { AnswerSchema, OutCallInputSchema, PRIORITY_QUEUE, PROVIDERS, RepeatCallSchema } from "@holdmenot/shared";
 import { db, schema } from "../db/client.ts";
 import { audit } from "../lib/audit.ts";
 import { checkDialable } from "../lib/safety.ts";

@@ -1,5 +1,5 @@
 {
-  "app": "npx tsx bin/ringo.ts",
+  "app": "npx tsx bin/holdmenot.ts",
   "context": {
     "stage": "dev",
     "account": "334076860223",

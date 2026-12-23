@@ -1,6 +1,6 @@
 # HoldMeNot
 
-HoldMeNot is an AI phone assistant for iOS, Android and the web (holdmenot.com). Some code identifiers still say Ringo (repo name, `ringo` URL scheme, `/ringo/<stage>/` SSM path); they aren't user-visible.
+HoldMeNot is an AI phone assistant for iOS, Android and the web (holdmenot.com). A few identifiers still say Ringo because renaming them would replace live resources, sign users out or break the store app: stack names `Ringo-<stage>` / `RingVo-site`, the database name and user, the Cognito pool and sign-in domain, the `/ringo/<stage>/` SSM path, the `ringoNumber` API field and `ringo_number` column, the app's stored-token keys, the legacy `ringo://` scheme and the EAS project slug. None are user-visible.
 
 - **Out Call:** HoldMeNot calls businesses for you: billing disputes, cancellations, bookings. When it needs a decision, a code or an account detail mid-call, it asks you by push, SMS or WhatsApp, or conferences you in. "Hold for me" waits on hold and connects you when a person answers. Confirmed appointments go on your Google Calendar, and follow-ups are one tap.
 - **In Call:** your own HoldMeNot number answers calls you miss. It takes messages, asks sales callers about the value, price and deadline, and blocks spam.
@@ -21,7 +21,7 @@ HoldMeNot is an AI phone assistant for iOS, Android and the web (holdmenot.com).
 
 ```sh
 npm install
-docker run -d --name ringo-pg -e POSTGRES_USER=ringo -e POSTGRES_PASSWORD=ringo -p 5432:5432 postgres:17
+docker run -d --name holdmenot-pg -e POSTGRES_USER=ringo -e POSTGRES_PASSWORD=ringo -p 5432:5432 postgres:17
 cp apps/api/.env.example apps/api/.env      # set DEV_ENCRYPTION_KEY=$(openssl rand -base64 32)
 npm run db:migrate
 npm run dev:api                              # http://localhost:8080

@@ -1,6 +1,6 @@
-# Ringo — project instructions
+# HoldMeNot — project instructions
 
-These override any parent-folder "single HTML file / no server" rules: Ringo is a full-stack monorepo (Expo app, Fastify API, AWS CDK).
+These override any parent-folder "single HTML file / no server" rules: HoldMeNot is a full-stack monorepo (Expo app, Fastify API, AWS CDK).
 
 - TypeScript everywhere, strict. Shared contracts live in `packages/shared` — change the zod schema there, not in two places.
 - Schema changes: edit `apps/api/src/db/schema.ts`, then `npm run db:generate`. Never hand-edit generated migrations.

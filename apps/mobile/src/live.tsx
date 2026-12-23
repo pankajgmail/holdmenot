@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { LiveEvent, Stage, TranscriptLine } from "@ringo/shared";
+import type { LiveEvent, Stage, TranscriptLine } from "@holdmenot/shared";
 import { config, devAuth } from "./config.ts";
 import { useAuth } from "./auth.tsx";
 

@@ -28,7 +28,7 @@ const store = {
 const discovery = config.cognitoDomain
   ? { authorizationEndpoint: `${config.cognitoDomain}/oauth2/authorize`, tokenEndpoint: `${config.cognitoDomain}/oauth2/token`, revocationEndpoint: `${config.cognitoDomain}/oauth2/revoke` }
   : null;
-const redirectUri = AuthSession.makeRedirectUri({ scheme: "ringo", path: "auth" });
+const redirectUri = AuthSession.makeRedirectUri({ scheme: "holdmenot", path: "auth" });
 
 const Ctx = createContext<Auth | null>(null);
 

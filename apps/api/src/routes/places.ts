@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { PROVIDERS } from "@ringo/shared";
+import { PROVIDERS } from "@holdmenot/shared";
 import { env } from "../env.ts";
 
 // Business search for "Who should HoldMeNot call?". Google Places (New) Text Search, proxied so the

@@ -1,4 +1,4 @@
-import type { Category, InCallType, Outcome, Priority, Stage } from "@ringo/shared";
+import type { Category, InCallType, Outcome, Priority, Stage } from "@holdmenot/shared";
 import type { IconName } from "./icons.ts";
 import { c } from "./theme.ts";
 
@@ -38,7 +38,7 @@ export const STAGE_LABEL: Record<Stage, string> = Object.fromEntries(Object.entr
 export const CARRIER_LABEL = { att: "AT&T", tmobile: "T-Mobile", verizon: "Verizon" } as const;
 
 /**
- * One-tap task templates: the jobs people most often hand to Ringo. Each fills in the call type, goal and limits;
+ * One-tap task templates: the jobs people most often hand to HoldMeNot. Each fills in the call type, goal and limits;
  * the user still picks who to call. `who` hints which picker tab makes sense.
  */
 export type Template = { id: string; label: string; icon: IconName; category: Category; goal: string; limits: string; who?: "provider" | "other"; holdForMe?: boolean };

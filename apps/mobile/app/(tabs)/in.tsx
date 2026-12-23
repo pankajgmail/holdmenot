@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { InCallType, Offer } from "@ringo/shared";
+import type { InCallType, Offer } from "@holdmenot/shared";
 import { useApi } from "@/api.ts";
 import { Acc, Badge, Button, Chip, Choice, Count, Empty, ErrorBox, Icon, Initials, Loading, Meta, MetaText, Pill, Stat, Stats, s, useAccordion, useToast, type IconName } from "@/ui.tsx";
 import { IN_TYPE } from "@/labels.ts";
@@ -12,7 +12,7 @@ import { c } from "@/theme.ts";
 type Filter = "all" | InCallType;
 
 /** What HoldMeNot does when it picks up, so the user knows what to expect. */
-function HowRingoAnswers() {
+function HowHoldMeNotAnswers() {
   const steps: [IconName, string][] = [
     ["clock", "If you don't answer within about 5 rings (30 seconds), the call goes to HoldMeNot."],
     ["msg", "HoldMeNot greets the caller as your assistant and takes a message with a callback number."],
@@ -95,7 +95,7 @@ export default function InCalls() {
             ? `Calls you don't pick up go to your HoldMeNot line ${fmtPhone(me.data.ringoNumber)}. HoldMeNot screens them, blocks spam and takes a message.`
             : "You'll get a HoldMeNot line once your account is set up."}
         </Text>
-        <HowRingoAnswers />
+        <HowHoldMeNotAnswers />
         {me.data?.ringoNumber ? <Button title={on ? "Forwarding settings" : "Set up forwarding"} icon="forward" kind={on ? "secondary" : "primary"} onPress={() => router.push("/forwarding")} /> : null}
       </Acc>
 
