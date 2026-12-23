@@ -58,7 +58,18 @@ export class HoldMeNotStack extends Stack {
     const prod = props.stage === "prod";
     const param = (name: string) => `/ringo/${props.stage}/${name}`;
 
-    const vpc = new ec2.Vpc(this, "Vpc", { maxAzs: 2, natGateways: prod ? 2 : 1 });
+    // Dev has no NAT gateway (~$33/month): the API task runs in the public subnets with a public IP
+    // (inbound still only from the ALB), and the private subnets, which hold only the database, are
+    // isolated. Subnet names and CIDRs match the CDK defaults, so the existing subnets are kept.
+    const privateType = prod ? ec2.SubnetType.PRIVATE_WITH_EGRESS : ec2.SubnetType.PRIVATE_ISOLATED;
+    const vpc = new ec2.Vpc(this, "Vpc", {
+      maxAzs: 2,
+      natGateways: prod ? 2 : 0,
+      subnetConfiguration: [
+        { name: "Public", subnetType: ec2.SubnetType.PUBLIC },
+        { name: "Private", subnetType: privateType },
+      ],
+    });
 
     // ---------- Encryption ----------
     const dataKey = new kms.Key(this, "DataKey", {
@@ -73,7 +84,7 @@ export class HoldMeNotStack extends Stack {
       engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_17 }),
       instanceType: prod ? ec2.InstanceType.of(ec2.InstanceClass.T4G, ec2.InstanceSize.MEDIUM) : ec2.InstanceType.of(ec2.InstanceClass.T4G, ec2.InstanceSize.MICRO),
       vpc,
-      vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
+      vpcSubnets: { subnetType: privateType },
       databaseName: "ringo",
       // RDS resolves the SecureString at deploy time; CloudFormation never stores the value.
       credentials: rds.Credentials.fromPassword("ringo", SecretValue.ssmSecure(param("db-password"))),
@@ -220,7 +231,8 @@ export class HoldMeNotStack extends Stack {
       ecs.Secret.fromSsmParameter(ssm.StringParameter.fromSecureStringParameterAttributes(this, `Param${name}`, { parameterName: param(name) }));
 
     // ---------- API ----------
-    const cluster = new ecs.Cluster(this, "Cluster", { vpc, containerInsightsV2: ecs.ContainerInsights.ENABLED });
+    // Container Insights (~$7/month) only in prod; dev keeps the basic ECS metrics.
+    const cluster = new ecs.Cluster(this, "Cluster", { vpc, containerInsightsV2: prod ? ecs.ContainerInsights.ENABLED : ecs.ContainerInsights.DISABLED });
     const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
     // Retell only calls HTTPS endpoints, so production needs a domain (Route 53 hosted zone) for the ACM cert.
     const zone = props.domainName ? route53.HostedZone.fromLookup(this, "Zone", { domainName: props.domainName }) : undefined;
@@ -236,6 +248,8 @@ export class HoldMeNotStack extends Stack {
       runtimePlatform: { cpuArchitecture: ecs.CpuArchitecture.ARM64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX },
       // Single task until the live hub uses LISTEN/NOTIFY (see docs/architecture.md).
       desiredCount: 1,
+      // Dev: no NAT, so the task needs a public IP to reach Retell, Twilio, ECR, SSM and KMS.
+      ...(prod ? {} : { taskSubnets: { subnetType: ec2.SubnetType.PUBLIC }, assignPublicIp: true }),
       minHealthyPercent: 100,
       circuitBreaker: { rollback: true },
       publicLoadBalancer: true,
