@@ -8,6 +8,8 @@ RUN npm ci --workspace @holdmenot/api --include-workspace-root --omit=dev || npm
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/api apps/api
+# The API runs as the non-root node user: make the sources readable whatever the build machine's file modes were.
+RUN chmod -R a+rX /app/tsconfig.base.json /app/packages /app/apps
 # Trust Amazon RDS certificates so the API can verify the database's TLS certificate.
 ADD https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/rds-global-bundle.pem
 RUN chmod 644 /etc/ssl/rds-global-bundle.pem
