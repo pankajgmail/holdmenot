@@ -10,6 +10,7 @@ import { retell } from "../services/retell.ts";
 import { publish } from "../services/live.ts";
 import { toInCall, toOutCall } from "../services/serialize.ts";
 import { assertCanCall } from "../services/billing.ts";
+import { JoinError, joinCall } from "../services/join.ts";
 
 export async function callRoutes(app: FastifyInstance) {
   app.post("/v1/calls", { config: { rateLimit: { max: 20, timeWindow: "1 hour" } } }, async (req, reply) => {
@@ -139,6 +140,18 @@ export async function callRoutes(app: FastifyInstance) {
     if (row.retellCallId) await retell.call.stop(row.retellCallId).catch(() => undefined);
     await finish(row.id, req.user.id, { status: "cancelled", outcome: "cancelled", summary: "You ended the call." });
     return { ok: true };
+  });
+
+  /** "Join the call": HoldMeNot calls the user's phone and conferences them in with the rep. */
+  app.post<{ Params: { id: string } }>("/v1/calls/:id/join", { config: { rateLimit: { max: 10, timeWindow: "10 minutes" } } }, async (req, reply) => {
+    const [row] = await db.select().from(schema.outCalls).where(and(eq(schema.outCalls.id, req.params.id), eq(schema.outCalls.userId, req.user.id)));
+    if (!row) return reply.code(404).send({ error: "not found" });
+    try {
+      return await joinCall(row, req.user);
+    } catch (e) {
+      if (e instanceof JoinError) return reply.code(e.status).send({ error: e.message });
+      throw e;
+    }
   });
 
   /** User answers a mid-call question raised by the agent's ask_user tool. */

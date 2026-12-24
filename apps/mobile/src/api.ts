@@ -104,6 +104,7 @@ export function useApi() {
     call: (id: string) => req<OutCall & { transcript: TranscriptLine[] }>("GET", `/v1/calls/${id}`),
     createCall: (c: OutCallInput) => req<OutCall>("POST", "/v1/calls", c),
     cancelCall: (id: string) => req("POST", `/v1/calls/${id}/cancel`),
+    joinCall: (id: string) => req<{ when: "now" | "when_answered" }>("POST", `/v1/calls/${id}/join`),
     answer: (callId: string, askId: string, a: Answer) => req("POST", `/v1/calls/${callId}/asks/${askId}`, a),
     places: (q: string, near?: string) =>
       req<{ configured: boolean; results: PlaceHit[] }>("GET", `/v1/places?q=${encodeURIComponent(q)}${near ? `&near=${encodeURIComponent(near)}` : ""}`),

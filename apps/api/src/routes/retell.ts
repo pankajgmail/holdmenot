@@ -42,9 +42,12 @@ async function verified(req: FastifyRequest) {
   return verifyRetell((req as FastifyRequest & { rawBody: string }).rawBody, req.headers["x-retell-signature"] as string | undefined);
 }
 
-/** Retell "user" is whoever the agent is talking to: the rep on outbound, the caller on inbound. */
+/**
+ * Retell "user" is whoever the agent is talking to: the rep on outbound, the caller on inbound.
+ * "transfer_target" is the account holder once conference_user has called them in.
+ */
 const toLines = (t: RetellCall["transcript_object"] = []): TranscriptLine[] =>
-  t.map((u) => ({ role: u.role === "agent" ? "agent" : "other", text: u.content, at: u.words?.[0]?.start }));
+  t.map((u) => ({ role: u.role === "agent" ? "agent" : u.role === "transfer_target" ? "user" : "other", text: u.content, at: u.words?.[0]?.start }));
 
 const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(v as T) ? (v as T) : fallback);
 
@@ -83,7 +86,7 @@ export async function retellRoutes(app: FastifyInstance) {
       const lines = toLines(call.transcript_object);
       const last = lines.at(-1);
       await db.update(schema.outCalls).set({ transcript: lines }).where(eq(schema.outCalls.id, row.id));
-      if (last) publish(row.userId, { type: "call.transcript", callId: row.id, line: last });
+      if (last) publish(row.userId, { type: "call.transcript", callId: row.id, line: last, lines });
     } else if (event === "call_ended") {
       const holdSec = (row.holdSec ?? 0) + (row.holdStartedAt ? Math.round((Date.now() - row.holdStartedAt.getTime()) / 1000) : 0);
       await db.update(schema.outCalls).set({

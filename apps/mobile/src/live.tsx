@@ -32,7 +32,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         const e = JSON.parse(String(m.data)) as LiveEvent | { type: "hello" };
         if (e.type === "call.updated") qc.invalidateQueries({ queryKey: ["calls"] });
         else if (e.type === "call.stage") setStageLine((s) => ({ ...s, [e.callId]: { stage: e.stage, line: e.line } }));
-        else if (e.type === "call.transcript") setTranscript((t) => ({ ...t, [e.callId]: [...(t[e.callId] ?? []), e.line] }));
+        // Retell sends the whole transcript each time (a line can grow as the speaker keeps talking), so replace it.
+        else if (e.type === "call.transcript") setTranscript((t) => ({ ...t, [e.callId]: e.lines ?? [...(t[e.callId] ?? []), e.line] }));
         else if (e.type === "call.ask") setAsk(e);
         else if (e.type === "call.ask_resolved") setAsk((a) => (a?.askId === e.askId ? null : a));
       };

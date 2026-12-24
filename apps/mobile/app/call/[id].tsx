@@ -1,4 +1,6 @@
-import { ScrollView, Text, View } from "react-native";
+import { useRef } from "react";
+import { ScrollView, Text, View, type ScrollViewInstance } from "react-native";
+import type { TranscriptLine } from "@holdmenot/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@/api.ts";
@@ -10,6 +12,32 @@ import { fmtPhone, fmtShort, fmtWhen } from "@/format.ts";
 import { c } from "@/theme.ts";
 
 const OPEN = ["scheduled", "queued", "dialing", "in_progress", "awaiting_user"];
+
+/** Chat-style transcript. While the call is live it updates as people speak and keeps the newest line in view. */
+function Transcript({ lines, live }: { lines: TranscriptLine[]; live: boolean }) {
+  const ref = useRef<ScrollViewInstance>(null);
+  const body = lines.length ? lines.map((l, i) => {
+    const isAgent = l.role === "agent";
+    return (
+      <View key={i} style={{ alignSelf: isAgent ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: isAgent ? c.primarySoft : l.role === "user" ? "#123524" : c.card2, borderRadius: 14, borderBottomRightRadius: isAgent ? 4 : 14, borderBottomLeftRadius: isAgent ? 14 : 4, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 8 }}>
+        <Text style={{ color: isAgent ? c.primaryText : c.muted, fontSize: 11, fontWeight: "700", marginBottom: 2 }}>{isAgent ? "HoldMeNot" : l.role === "user" ? "You" : "Them"}</Text>
+        <Text style={{ color: c.text, fontSize: 14, lineHeight: 20 }}>{l.text}</Text>
+      </View>
+    );
+  }) : <Empty icon="msg" text={live ? "Waiting for someone to speak…" : "No transcript yet."} />;
+  return (
+    <Card>
+      <Meta>
+        <Icon name="msg" size={16} color={c.primaryText} /><Text style={s.h}>{live ? "Live transcript" : "Transcript"}</Text>
+        {live ? <View accessibilityLabel="Live" style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#ef4444", marginLeft: 4 }} /> : null}
+      </Meta>
+      {live ? (
+        <ScrollView ref={ref} nestedScrollEnabled style={{ maxHeight: 360 }} accessibilityLiveRegion="polite"
+          onContentSizeChange={() => ref.current?.scrollToEnd({ animated: true })}>{body}</ScrollView>
+      ) : <View>{body}</View>}
+    </Card>
+  );
+}
 
 export default function CallDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,7 +58,8 @@ export default function CallDetail() {
   });
 
   const call = q.data;
-  const lines = call ? (isLive(call) && (liveLines[id]?.length ?? 0) > call.transcript.length ? liveLines[id]! : call.transcript) : [];
+  const live = !!call && isLive(call);
+  const lines = call ? (live && (liveLines[id]?.length ?? 0) >= call.transcript.length && liveLines[id] ? liveLines[id] : call.transcript) : [];
   const o = call?.outcome ? OUTCOME[call.outcome] : null;
   const followUp = call?.followUpAt && !OPEN.includes(call.status) ? new Date(call.followUpAt) : null;
   const followUpLater = followUp && followUp.getTime() > Date.now() + 60 * 60_000;
@@ -41,7 +70,7 @@ export default function CallDetail() {
       <PageHeader title={call?.name ?? "Call"} sub={call ? `${CATEGORY[call.category].label} · ${fmtPhone(call.number)}` : undefined} />
       {q.isLoading ? <Loading /> : q.error || !call ? <View style={s.scroll}><ErrorBox error={q.error} onRetry={q.refetch} /></View> : (
         <ScrollView contentContainerStyle={s.scroll}>
-          {isLive(call) ? <LiveCard call={call} onEnd={() => cancel.mutate()} /> : null}
+          {live ? <><LiveCard call={call} onEnd={() => cancel.mutate()} /><Transcript lines={lines} live /></> : null}
           <Card>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               {o ? <Badge icon={o.icon} color={o.color} bg={o.bg} label={o.label} /> : <Avatar providerId={call.providerId} size={38} />}
@@ -70,7 +99,7 @@ export default function CallDetail() {
                 <Text style={{ color: c.text, fontSize: 14 }}>{call.limits}</Text>
               </> : null}
             </View>
-            {OPEN.includes(call.status) && !isLive(call) ? (
+            {OPEN.includes(call.status) && !live ? (
               <Button title="Cancel call" icon="x" kind="danger" onPress={() => cancel.mutate()} busy={cancel.isPending} />
             ) : null}
             {cancel.error ? <ErrorBox error={cancel.error} /> : null}
@@ -89,18 +118,7 @@ export default function CallDetail() {
             ) : null}
             {repeat.error ? <ErrorBox error={repeat.error} /> : null}
           </Card>
-          <Card>
-            <Meta><Icon name="msg" size={16} color={c.primaryText} /><Text style={s.h}>Transcript</Text></Meta>
-            {lines.length ? lines.map((l, i) => {
-              const isAgent = l.role === "agent";
-              return (
-                <View key={i} style={{ alignSelf: isAgent ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: isAgent ? c.primarySoft : c.card2, borderRadius: 14, borderBottomRightRadius: isAgent ? 4 : 14, borderBottomLeftRadius: isAgent ? 14 : 4, paddingVertical: 8, paddingHorizontal: 12 }}>
-                  <Text style={{ color: isAgent ? c.primaryText : c.muted, fontSize: 11, fontWeight: "700", marginBottom: 2 }}>{isAgent ? "HoldMeNot" : l.role === "user" ? "You" : "Them"}</Text>
-                  <Text style={{ color: c.text, fontSize: 14, lineHeight: 20 }}>{l.text}</Text>
-                </View>
-              );
-            }) : <Empty icon="msg" text="No transcript yet." />}
-          </Card>
+          {!live ? <Transcript lines={lines} live={false} /> : null}
         </ScrollView>
       )}
     </View>

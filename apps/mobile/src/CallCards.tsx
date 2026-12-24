@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { STAGES, type OutCall, type Stage } from "@holdmenot/shared";
 import { useLive } from "./live.tsx";
-import { Avatar, Badge, Chip, Icon, IconBtn, Meta, MetaText, Pill, s } from "./ui.tsx";
+import { useApi } from "./api.ts";
+import { Avatar, Badge, Chip, ErrorBox, Icon, IconBtn, Meta, MetaText, Pill, s, useToast } from "./ui.tsx";
 import { CATEGORY, OUTCOME, PRIORITY, STAGE } from "./labels.ts";
 import { fmtDur, fmtResDay, fmtSched, fmtShort, fmtTime24, fmtWhen } from "./format.ts";
 import { c } from "./theme.ts";
@@ -38,7 +40,7 @@ function useElapsed(since: string | null) {
   return since ? Math.max(0, Math.round((now - new Date(since).getTime()) / 1000)) : 0;
 }
 
-/** Live tracker: pulsing avatar, timer, Queue → Dial → Menu → Hold → Talk → Done stepper, latest line, End. */
+/** Live tracker: pulsing avatar, timer, Queue → Dial → Menu → Hold → Talk → Done stepper, latest line, Join, End. */
 export function LiveCard({ call, onEnd }: { call: OutCall; onEnd?: () => void }) {
   const { stageLine, transcript } = useLive();
   const live = stageLine[call.id];
@@ -49,6 +51,19 @@ export function LiveCard({ call, onEnd }: { call: OutCall; onEnd?: () => void })
   const elapsed = useElapsed(call.startedAt);
   const cat = CATEGORY[call.category];
   const needsYou = call.status === "awaiting_user";
+  const api = useApi();
+  const qc = useQueryClient();
+  const toast = useToast();
+  // Join: HoldMeNot calls the user's phone and conferences them in (now, or when a person answers).
+  const join = useMutation({
+    mutationFn: () => api.joinCall(call.id),
+    onSuccess: (r) => {
+      toast("phone", r.when === "now" ? "Calling you now. Pick up to join" : "HoldMeNot will call you in when a person answers");
+      qc.invalidateQueries({ queryKey: ["calls"] });
+    },
+  });
+  const joinPending = join.isSuccess || (call.holdForMe && stage !== "talk");
+  const speaker = (role: string) => (role === "agent" ? "HoldMeNot" : role === "user" ? "You" : "Rep");
   return (
     <View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, marginBottom: 8, marginHorizontal: 4 }}>
@@ -82,15 +97,26 @@ export function LiveCard({ call, onEnd }: { call: OutCall; onEnd?: () => void })
         <View style={st.bubble}>
           <Icon name="sparkles" size={14} color={c.primaryText} />
           <Text style={{ color: c.text, fontSize: 13, lineHeight: 19, flex: 1 }} numberOfLines={3}>
-            {last ? <><Text style={{ fontWeight: "700" }}>{last.role === "agent" ? "HoldMeNot" : "Rep"}: </Text>{last.text}</> : live?.line || "Getting a line…"}
+            {last ? <><Text style={{ fontWeight: "700" }}>{speaker(last.role)}: </Text>{last.text}</> : live?.line || "Getting a line…"}
           </Text>
         </View>
-        {onEnd ? (
-          <View style={{ alignItems: "center", gap: 4, marginTop: 6 }}>
-            <Pressable onPress={onEnd} accessibilityRole="button" accessibilityLabel={`End call to ${call.name}`} style={st.round}><Icon name="phone-off" color="#fff" /></Pressable>
-            <Text style={{ fontSize: 11, color: c.muted }}>End</Text>
-          </View>
-        ) : null}
+        <View style={{ flexDirection: "row", justifyContent: "center", gap: 32, marginTop: 6 }}>
+          {stage !== "done" ? (
+            <View style={{ alignItems: "center", gap: 4 }}>
+              <Pressable onPress={() => join.mutate()} disabled={join.isPending || joinPending} accessibilityRole="button"
+                accessibilityLabel={joinPending ? "HoldMeNot will call you in" : `Join the call to ${call.name}`}
+                style={[st.round, { backgroundColor: c.ok }, (join.isPending || joinPending) && { opacity: 0.5 }]}><Icon name="phone" color="#052e1f" /></Pressable>
+              <Text style={{ fontSize: 11, color: c.muted }}>{join.isPending ? "Joining…" : joinPending ? (stage === "talk" ? "Calling you" : "When answered") : "Join"}</Text>
+            </View>
+          ) : null}
+          {onEnd ? (
+            <View style={{ alignItems: "center", gap: 4 }}>
+              <Pressable onPress={onEnd} accessibilityRole="button" accessibilityLabel={`End call to ${call.name}`} style={st.round}><Icon name="phone-off" color="#fff" /></Pressable>
+              <Text style={{ fontSize: 11, color: c.muted }}>End</Text>
+            </View>
+          ) : null}
+        </View>
+        {join.error ? <ErrorBox error={join.error} /> : null}
       </Pressable>
     </View>
   );

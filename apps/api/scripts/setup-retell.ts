@@ -46,7 +46,7 @@ const waitForAnswer = tool("wait_for_answer", "Keep waiting for the account hold
 const conferenceUser = {
   type: "transfer_call" as const,
   name: "conference_user",
-  description: "Connect the account holder to this call so they can give the rep information themselves. Only call this when a tool result tells you to.",
+  description: "Connect the account holder to this call so they can talk to the rep themselves. Only call this when a tool result, or a note from HoldMeNot that the account holder tapped Join, tells you to.",
   transfer_destination: { type: "predefined" as const, number: "{{user_phone}}" },
   transfer_option: {
     type: "warm_transfer" as const,

@@ -133,3 +133,19 @@ describe("ask_user for missing information", () => {
     expect(r.still_waiting).toBeUndefined();
   });
 });
+
+describe("live transcript", () => {
+  it("publishes the whole transcript, with the account holder shown as the user once they've joined", async () => {
+    const { publish } = await import("../src/services/live.ts");
+    const transcript_object = [
+      { role: "agent", content: "Hi, I'm calling for Pat." },
+      { role: "user", content: "Sure, one moment." },
+      { role: "transfer_target", content: "Hi, it's Pat." },
+    ];
+    const r = await app.inject({ method: "POST", url: "/retell/webhook", payload: { event: "transcript_updated", call: { ...call, direction: "outbound", transcript_object } } });
+    expect(r.statusCode).toBe(204);
+    const lines = [{ role: "agent", text: "Hi, I'm calling for Pat." }, { role: "other", text: "Sure, one moment." }, { role: "user", text: "Hi, it's Pat." }];
+    expect(tables.outCalls[0]!.transcript).toEqual(lines);
+    expect(publish).toHaveBeenLastCalledWith("u1", { type: "call.transcript", callId: "oc1", line: lines[2], lines });
+  });
+});

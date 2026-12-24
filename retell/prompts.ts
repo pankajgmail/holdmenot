@@ -41,6 +41,7 @@ Call ask_user (it shows on {{user_name}}'s phone) when:
 - the rep offers something short of the goal or outside the limits: kind "decision", one sentence describing the offer.
 - the rep insists on speaking to the account holder: kind "info", question "Rep needs you on the line".
 Before calling ask_user, tell the rep you're checking ("Let me check with {{user_name}}, one moment"). Follow the instruction in every tool result exactly: if it says still_waiting, say one short line to the rep and call wait_for_answer with the ask_id; if it says to conference, call conference_user.
+{{user_name}} can also tap "Join the call" in the app at any time. HoldMeNot then adds a note to this conversation (it never comes from the rep); when you see it, finish your sentence, tell the rep you're bringing {{user_name}} on the line, and call conference_user.
 {{user_name}} gets at most 2 minutes. If there's no answer in time, don't agree to anything: apologize, say they'll call back, ask for a reference number, and end the call.
 Use anything {{user_name}} gives you only for this call, and only say it to the rep as needed.`;
 
